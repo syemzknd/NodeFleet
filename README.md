@@ -4,7 +4,7 @@
 
 # NodeFleet
 
-**Your cloud agent thinks. Your machines do the heavy lifting. NodeFleet decides who does what.**
+**NodeFleet is the bridge between your cloud agent and every machine you own — local PCs, home servers, NAS boxes, cloud VMs and GPU rigs — so work and data can move to the device that already has the files, the apps, or the spare compute.**
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-2de6dc?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2de6dc?style=flat-square)](LICENSE)
@@ -32,10 +32,28 @@ Work constantly lands on the wrong machine: the agent tries to transcode on 4 co
 a training job rents a GPU while your own sits idle, a 4 GB dataset gets copied
 three times because nobody remembered where it already lived.
 
-**NodeFleet is the missing control plane.** Describe your fleet once — cores, RAM,
-free disk, GPU VRAM, labels, datasets, latency, cost, trust — and every job gets
-placed deterministically, with human-readable reasons and explicit rejections
-you can audit *before* anything runs.
+### Why a bridge is needed
+
+- **The cloud agent can't reach your local machines.** It lives in the cloud and
+  can reason and talk to you, but it normally cannot enter your local PC or LAN
+  server, nor use the logged-in apps and files that only exist there.
+- **Resources are scattered and idle.** Your PC has the big disks and desktop
+  apps, the server/NAS is always on with cheap storage, cloud/GPU machines are
+  powerful but metered. Without a bridge, tasks land on whichever machine
+  happened to receive them — not the right one.
+- **Move the job to the data, not the data to the job.** If a dataset already
+  lives on a node, the work should go there instead of copying gigabytes.
+  When data truly must move, it should travel in verified, resumable chunks.
+- **Clear safety boundaries.** The bridge only connects devices you authorize;
+  private work stays on trusted nodes, secrets never enter config files, and
+  anything that spends money or publishes still needs your confirmation.
+
+**NodeFleet is that bridge — not another agent.** The agent understands the
+request and proposes the work; NodeFleet is the connection layer that makes
+your scattered devices discoverable, inventoried and schedulable as one fleet.
+Describe the fleet once — cores, RAM, free disk, GPU VRAM, labels, datasets,
+latency, cost, trust — and every job gets placed deterministically, with
+human-readable reasons and explicit rejections you can audit *before* anything runs.
 
 > [!IMPORTANT]
 > NodeFleet is a **planner**, not a remote shell. It proposes placements and

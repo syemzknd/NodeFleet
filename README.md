@@ -80,8 +80,8 @@ flowchart LR
 ## Quick start
 
 ```bash
-git clone https://github.com/syemzknd/nodefleet.git
-cd nodefleet
+git clone https://github.com/syemzknd/unified-info-fetcher.git
+cd unified-info-fetcher
 python -m pip install -e .        # or skip installing: PYTHONPATH=src
 ```
 

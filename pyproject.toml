@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unified-info-fetcher"
+version = "0.1.0"
+description = "Tiered public-source fetcher (RSS/API/RSSHub/fetch) with incremental dedup and unified JSON output"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "syemzknd" }]
+
+[project.scripts]
+unified-info-fetcher = "unified_info_fetcher.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

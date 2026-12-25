@@ -3,15 +3,24 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "unified-info-fetcher"
-version = "0.1.0"
-description = "Tiered public-source fetcher (RSS/API/RSSHub/fetch) with incremental dedup and unified JSON output"
+name = "nodefleet"
+version = "0.2.0"
+description = "Bridge a cloud agent to your local PC, servers and cloud VMs: fleet inventory, auditable job placement, chunked transfer planning, tiered source fetching"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "syemzknd" }]
+keywords = ["agent", "scheduler", "homelab", "fleet", "orchestration", "rss", "dedup"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Distributed Computing",
+]
 
 [project.scripts]
+nodefleet = "nodefleet.cli:main"
 unified-info-fetcher = "unified_info_fetcher.cli:main"
 
 [tool.setuptools.packages.find]

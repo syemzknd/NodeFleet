@@ -54,6 +54,10 @@ trust); every job is then placed on the machine that already has:
   CPU/RAM/disk/VRAM as it goes, so nodes are never over-committed.
 - **Transfer planning** — chunked, resumable, per-chunk SHA-256 manifests;
   a dropped connection resumes, a corrupt chunk is re-sent alone.
+- **Resilient relay pull** — optional adapter (`nodefleet.relay_pull`):
+  multiple ingress URLs with health scoring and stale-entry eviction,
+  Range resume, size + SHA-256 verification before ack, parallel chunks
+  under one shared rate limit, HMAC-signed requests.
 - **Tiered source fetching** — official API/RSS → self-hosted RSSHub → plain
   fetch, incremental dedup, one unified JSON schema for the agent.
 - **Zero runtime dependencies** — Python 3.10+ standard library only.
@@ -153,12 +157,16 @@ and must be self-hosted by you.
 - **Trust is a hard constraint** — private work (`min_trust: "owner"`) never
   lands on `trusted`/`untrusted` nodes, however big they are.
 - **No secrets in config** — fleet files describe capacity, not access.
+  The relay adapter reads its signing secret from a local config file or
+  `NODEFLEET_RELAY_SECRET`; keep that file out of version control
+  (see `examples/relay-pull.json` for the secret-free shape).
 - **Approval stays with you** — plans are proposals; anything that spends
   money, publishes, or leaves the fleet is yours to confirm.
 
 ## Project status
 
-Alpha (`0.2.0`). Planner, inventory, transfer planning and fetch engine are
+Alpha (`0.3.0`). Planner, inventory, transfer planning, relay pull adapter
+and fetch engine are
 implemented and tested; execution adapters are intentionally out of scope
 for the core. Previously published as `unified-info-fetcher`; the old
 package name and CLI remain as a compatibility alias.
@@ -167,7 +175,8 @@ package name and CLI remain as a compatibility alias.
 
 - [ ] Node heartbeat agent (live capacity instead of hand-written numbers)
 - [ ] Execution adapters: SSH, agent task queues, cloud APIs — allowlist-first
-- [ ] Transfer executor with per-chunk ack/resume over the planned manifest
+- [x] Relay pull adapter: per-chunk ack/resume, ingress health scoring
+- [ ] Transfer executor wiring plans to adapters end-to-end
 - [ ] ETag / If-Modified-Since conditional fetching; near-duplicate merging
 - [ ] L3 rendered fetching via self-hosted Crawl4AI (Apache-2.0)
 

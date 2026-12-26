@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nodefleet"
-version = "0.2.0"
+version = "0.3.0"
 description = "Bridge a cloud agent to your local PC, servers and cloud VMs: fleet inventory, auditable job placement, chunked transfer planning, tiered source fetching"
 readme = "README.md"
 requires-python = ">=3.10"

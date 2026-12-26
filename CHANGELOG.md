@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — resilient relay pull
+
+- New optional adapter `nodefleet.relay_pull`, distilled from operating a
+  personal device bridge: multi-ingress relay pool with health scoring
+  (sticky last-good, failure cooldown), server-verified ingress refresh
+  that evicts rotated stale hostnames, Range-resume downloads, size +
+  SHA-256 verification before acknowledgement, parallel chunks under one
+  shared rate limit (16 MiB/s, 4 parallel by default), HMAC-signed
+  requests with the secret kept in local config / environment only.
+- `examples/relay-pull.json` (secret-free config shape) and tests for
+  ingress merging, pool ordering, signing and throttling.
+
 ## 0.2.0 — NodeFleet
 
 - Repositioned from a standalone fetcher to a personal-fleet bridge:

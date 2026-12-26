@@ -1,0 +1,1 @@
+{"dest":"~/nodefleet-inbox","keep_suffixes":[".example.org"],"parallel":4,"rate_kbps":16384,"recipient":"node-a","relays":["https://relay.example.net"]}

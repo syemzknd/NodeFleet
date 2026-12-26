@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nodefleet"
-version = "0.3.0"
-description = "Bridge a cloud agent to your local PC, servers and cloud VMs: fleet inventory, auditable job placement, chunked transfer planning, tiered source fetching"
+version = "0.4.0"
+description = "A bridge for multi-agent collaboration across many devices: fleet inventory, auditable job placement, multi-master fine-grained ACL with signed dispatch, chunked verified transfer, tiered source fetching"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "syemzknd" }]
-keywords = ["agent", "scheduler", "homelab", "fleet", "orchestration", "rss", "dedup"]
+keywords = ["multi-agent", "agent", "scheduler", "homelab", "fleet", "orchestration", "acl", "rss", "dedup"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 — multi-agent, multi-master
+
+- Repositioned around its primary use: **multi-agent collaboration across
+  many devices** — several agents sharing one fleet, with the bridge
+  connecting and governing rather than deciding.
+- New `nodefleet.acl`: principal registry (`owner` / `master` / `branch`;
+  one-master and many-master differ only in registry data), fine-grained
+  grant/deny rules per action/queue/path-root/device with rate,
+  concurrency, queue-depth, expiry and approval limits, default deny with
+  deny-wins, instant revocation, and a hash-chained tamper-evident audit
+  log. `examples/principals.json` shows a full master, a domain-scoped
+  master and a disabled branch.
+- New `nodefleet.principal`: signed dispatch client — each agent signs
+  with its own RSA key (RSASSA-PKCS1-v1_5 + SHA-256), private keys never
+  leave their owner, results return on per-agent isolated queues.
+- New banner/architecture artwork; README language editions: 中文, 日本語,
+  한국어, Español, Français, Deutsch, Português, Русский, العربية, हिन्दी.
+
 ## 0.3.0 — resilient relay pull
 
 - New optional adapter `nodefleet.relay_pull`, distilled from operating a

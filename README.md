@@ -7,12 +7,18 @@
 **NodeFleet bridges all your devices so your cloud agent's work automatically
 runs on the machine that already has the data, the apps, or the spare compute.**
 
+*Built primarily for multi-agent collaboration across many devices: several
+agents share one fleet, each dispatching signed tasks under a fine-grained,
+multi-master ACL — no single agent has to be the bottleneck or the gatekeeper.*
+
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-2de6dc?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2de6dc?style=flat-square)](LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/runtime%20deps-zero-2de6dc?style=flat-square)](#quick-start)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat-square)](#project-status)
 
-[Why](#why-a-bridge) · [What it does](#what-it-does) · [Quick start](#quick-start) · [How placement works](#how-placement-works) · [Security](#security-model) · [Roadmap](#roadmap)
+[Why](#why-a-bridge) · [What it does](#what-it-does) · [Multi-agent](#multi-agent-collaboration) · [Quick start](#quick-start) · [How placement works](#how-placement-works) · [Security](#security-model) · [Roadmap](#roadmap)
+
+🌐 **Languages:** [English](README.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [हिन्दी](README.hi.md)
 
 </div>
 
@@ -54,6 +60,13 @@ trust); every job is then placed on the machine that already has:
   CPU/RAM/disk/VRAM as it goes, so nodes are never over-committed.
 - **Transfer planning** — chunked, resumable, per-chunk SHA-256 manifests;
   a dropped connection resumes, a corrupt chunk is re-sent alone.
+- **Multi-master ACL** — a principal registry (`owner` / `master` /
+  `branch`) with fine-grained grant/deny rules per action, queue, path
+  root and device; default deny, deny wins, revocation is instant, and
+  every change lands in a hash-chained audit log.
+- **Signed dispatch** — each agent signs requests with its own RSA key
+  (private keys never leave their owner); results return on per-agent
+  queues, so agents stay isolated unless explicitly granted.
 - **Resilient relay pull** — optional adapter (`nodefleet.relay_pull`):
   multiple ingress URLs with health scoring and stale-entry eviction,
   Range resume, size + SHA-256 verification before ack, parallel chunks
@@ -68,13 +81,60 @@ trust); every job is then placed on the machine that already has:
 
 ```mermaid
 flowchart LR
-    A[☁️ Cloud agent] -->|job + requirements| N[⬢ NodeFleet bridge]
-    N -->|placement + reasons| A
+    A[🤖 Agent A · master] -->|signed task| N[⬢ NodeFleet bridge]
+    B[🤖 Agent B · master] -->|signed task| N
+    C[🤖 Agent C · branch] -->|scoped grant| N
+    N -->|ACL + placement + reasons| A
     N -.->|adapter: SSH / queue / API| P[🖥️ Local PC]
     N -.->|adapter| S[▦ Server / NAS / VM]
     N -.->|adapter| G[⚡ GPU cloud]
     P <-->|chunked, verified transfer| S
 ```
+
+## Multi-agent collaboration
+
+One bridge, many agents, many devices. Each agent is a **principal** with
+its own RSA keypair; the registry stores public keys only. Roles are data,
+not code:
+
+| Role | Meaning |
+|---|---|
+| `owner` | The human. Confirms grants; holds `acl_admin`. |
+| `master` | A full peer agent. One master or many — same code path. |
+| `branch` | A scoped agent: only the actions/queues/paths it was granted. |
+
+Permissions are **fine-grained rules**, evaluated per request:
+
+- **Grant / deny** per action (fnmatch), result queue, path root and
+  device, with rate, concurrency and queue-depth limits, expiry, and an
+  optional approval requirement.
+- **Default deny, deny wins.** Disabling or expiring a principal revokes
+  it immediately — relays re-read the policy on every request.
+- **Queue isolation.** Results return on each agent's own queue; reading
+  another agent's queue needs an explicit grant.
+- **Signed dispatch.** Requests carry `X-Principal` / `X-Ts` / `X-Sign`
+  (RSASSA-PKCS1-v1_5 + SHA-256 over `ts`, method, path and body hash).
+  Private keys never leave their owner.
+- **Auditable changes.** Only an owner/master with `acl_admin` may change
+  policy, and every change can be appended to a hash-chained audit log
+  that anyone can verify.
+
+```python
+from nodefleet import PrincipalClient, evaluate
+
+client = PrincipalClient("https://relay.example.com", "agent-a", "agent-a.key")
+client.acl_list()                       # my role and grants
+client.submit("status", {})             # signed; ACL decides if it runs
+
+decision = evaluate(policy, "agent-b", "write_file",
+                    queue="agent-b", path="/srv/agent-b/a.txt",
+                    device="desk-pc")   # {'allow': True, ...}
+```
+
+See [`examples/principals.json`](examples/principals.json) for a registry
+with a full master, a domain-scoped master and a disabled branch. The
+bridge connects and governs — **agents decide, devices execute**; NodeFleet
+is not another decision-making agent.
 
 ## Quick start
 
@@ -162,10 +222,14 @@ and must be self-hosted by you.
   (see `examples/relay-pull.json` for the secret-free shape).
 - **Approval stays with you** — plans are proposals; anything that spends
   money, publishes, or leaves the fleet is yours to confirm.
+- **Per-agent keys, default deny** — each principal signs with its own
+  key; the registry holds public keys only, grants are fine-grained and
+  revocable instantly, and policy changes are hash-chain audited.
 
 ## Project status
 
-Alpha (`0.3.0`). Planner, inventory, transfer planning, relay pull adapter
+Alpha (`0.4.0`). Planner, inventory, transfer planning, multi-master ACL
+with signed dispatch, relay pull adapter
 and fetch engine are
 implemented and tested; execution adapters are intentionally out of scope
 for the core. Previously published as `unified-info-fetcher`; the old
@@ -174,6 +238,7 @@ package name and CLI remain as a compatibility alias.
 ## Roadmap
 
 - [ ] Node heartbeat agent (live capacity instead of hand-written numbers)
+- [x] Multi-master ACL: principal registry, grant/deny, signed dispatch, audit chain
 - [ ] Execution adapters: SSH, agent task queues, cloud APIs — allowlist-first
 - [x] Relay pull adapter: per-chunk ack/resume, ingress health scoring
 - [ ] Transfer executor wiring plans to adapters end-to-end

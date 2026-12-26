@@ -1,0 +1,136 @@
+{
+    "architecture": "multi-master-multi-branch",
+    "principals": {
+        "agent-a": {
+            "denies": [],
+            "enabled": true,
+            "grants": [
+                {
+                    "actions": [
+                        "*"
+                    ],
+                    "devices": [
+                        "*"
+                    ],
+                    "max_concurrency": 4,
+                    "max_queued": 200,
+                    "max_rate_kbps": 16384,
+                    "note": "full master",
+                    "queues": [
+                        "*"
+                    ]
+                }
+            ],
+            "note": "A master agent: full domain, including acl_admin. Add more masters the same way \u2014 many-master is just more entries like this.",
+            "pubkey_pem": "<principal-public-key-pem>",
+            "role": "master"
+        },
+        "agent-b": {
+            "denies": [
+                {
+                    "actions": [
+                        "acl_admin",
+                        "self_update"
+                    ],
+                    "note": "no permission management"
+                },
+                {
+                    "actions": [
+                        "*"
+                    ],
+                    "note": "queue isolation",
+                    "queues": [
+                        "agent-a",
+                        "owner"
+                    ]
+                }
+            ],
+            "enabled": true,
+            "grants": [
+                {
+                    "actions": [
+                        "ping",
+                        "status",
+                        "list_dir",
+                        "write_file",
+                        "fetch_file",
+                        "run_tool"
+                    ],
+                    "devices": [
+                        "desk-pc"
+                    ],
+                    "max_concurrency": 2,
+                    "max_queued": 50,
+                    "max_rate_kbps": 16384,
+                    "note": "domain-local operations",
+                    "path_roots": [
+                        "/srv/agent-b"
+                    ],
+                    "queues": [
+                        "agent-b"
+                    ]
+                },
+                {
+                    "actions": [
+                        "entries",
+                        "queue_list",
+                        "queue_get",
+                        "queue_ack"
+                    ],
+                    "devices": [
+                        "*"
+                    ],
+                    "note": "ingress refresh + own result queue only",
+                    "queues": [
+                        "agent-b"
+                    ]
+                },
+                {
+                    "actions": [
+                        "acl_list"
+                    ],
+                    "note": "may inspect its own grants"
+                }
+            ],
+            "note": "A second master scoped to one domain: its own actions, its own result queue, one device, one path root. Outside the domain, default deny.",
+            "pubkey_pem": "<principal-public-key-pem>",
+            "role": "master"
+        },
+        "agent-c": {
+            "denies": [],
+            "enabled": false,
+            "grants": [
+                {
+                    "actions": [
+                        "entries",
+                        "queue_list",
+                        "queue_get",
+                        "queue_ack"
+                    ],
+                    "queues": [
+                        "agent-c"
+                    ]
+                }
+            ],
+            "note": "A branch agent, disabled until it registers its public key.",
+            "pubkey_pem": "<principal-public-key-pem>",
+            "role": "branch"
+        },
+        "owner": {
+            "denies": [],
+            "enabled": true,
+            "grants": [
+                {
+                    "actions": [
+                        "acl_admin"
+                    ],
+                    "note": "owner authority"
+                }
+            ],
+            "note": "The human owner; grants are confirmed by the owner, then applied and audited by a master.",
+            "pubkey_pem": "<principal-public-key-pem>",
+            "role": "owner"
+        }
+    },
+    "version": 1
+}
